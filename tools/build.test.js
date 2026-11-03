@@ -188,3 +188,9 @@ test('a fasl numbered in the book, "8 - فَصْلٌ ...", is a heading, not the
   assert.ok(h.ar.startsWith('فَصْلٌ'))
   assert.strictEqual(d.n, 17)
 })
+
+test('a number set off by more than one mark, "15 .- عَنْ", leaves none of them on the matn', () => {
+  const d = parseDay(sample.replace('> 17. ', '> 15 .- '))
+  assert.strictEqual(d.n, 15)
+  assert.ok(d.arabic.startsWith('عَنْ'))
+})

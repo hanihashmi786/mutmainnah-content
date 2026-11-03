@@ -149,7 +149,7 @@ const ARABIC_LETTER = new RegExp(`[${LETTER}]`)
 const isEnglish = (s) => /[A-Za-z]/.test(s) && !ARABIC_LETTER.test(s)
 const TITLE_PREFIX = /^title\s*[:\-]\s*/i
 
-const HADITH_START = new RegExp(`^(${DIGITS})\\s*(?:\\/\\s*(${DIGITS})\\s*)?[.${ch(0x06d4)}\\-,${ch(0x060c)}]\\s*`)
+const HADITH_START = new RegExp(`^(${DIGITS})\\s*(?:\\/\\s*(${DIGITS})\\s*)?(?:[.${ch(0x06d4)}\\-,${ch(0x060c)}]\\s*)+`)
 const TOPIC_START = new RegExp(`^\\(\\s*(${DIGITS})\\s*\\)\\s*`)
 const isFasl = (s) => fold(s).startsWith('فصل')
 
