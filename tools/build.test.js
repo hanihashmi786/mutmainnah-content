@@ -194,3 +194,24 @@ test('a number set off by more than one mark, "15 .- عَنْ", leaves none of t
   assert.strictEqual(d.n, 15)
   assert.ok(d.arabic.startsWith('عَنْ'))
 })
+
+test('a fasl numbered with no mark after it, "9 فَصْلٌ ...", is a heading too', () => {
+  const fasl = sample.split('\n').find((l) => l.startsWith('فَصْلٌ'))
+  const d = parseDay(sample.replace(fasl, `9 ${fasl}`))
+  const h = d.headings.find((x) => x.kind === 'fasl')
+  assert.strictEqual(h.n, 9)
+  assert.ok(h.ar.startsWith('فَصْلٌ'))
+})
+
+test('the index carries each day\'s topic and the fasl\'s number in the book', () => {
+  const day = parseDay(sample)
+  const fasl = day.headings.find((h) => h.kind === 'fasl')
+  const { chapters, days } = buildIndex([
+    { date: '2026-10-01', ...day },
+    { date: '2026-10-02', ...day, headings: [{ ...fasl, n: 4 }, ...day.headings.filter((h) => h.kind !== 'fasl')] },
+  ])
+  assert.strictEqual(chapters[0].n, 4)
+  const topic = day.headings.find((h) => h.kind === 'topic')
+  assert.strictEqual(days[0].topic.ar, topic.ar)
+  if (topic.n) assert.strictEqual(days[0].topic.n, topic.n)
+})

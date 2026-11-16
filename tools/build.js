@@ -151,6 +151,8 @@ const TITLE_PREFIX = /^title\s*[:\-]\s*/i
 
 const HADITH_START = new RegExp(`^(${DIGITS})\\s*(?:\\/\\s*(${DIGITS})\\s*)?(?:[.${ch(0x06d4)}\\-,${ch(0x060c)}]\\s*)+`)
 const TOPIC_START = new RegExp(`^\\(\\s*(${DIGITS})\\s*\\)\\s*`)
+// A fasl's number in the book, "8 - فَصْلٌ" or just "9 فَصْلٌ".
+const FASL_NUMBER = new RegExp(`^(${DIGITS})\\s*(?:[.${ch(0x06d4)}\\-,${ch(0x060c)}]\\s*)*`)
 const isFasl = (s) => fold(s).startsWith('فصل')
 
 // Where the hadith starts: the line a WhatsApp post quotes with ">", or the
@@ -225,7 +227,7 @@ const parseDay = (text) => {
     }
     const heading = { kind: isFasl(line) ? 'fasl' : 'other', ar: line, ur: '' }
     const topic = line.match(TOPIC_START)
-    const numbered = line.match(HADITH_START)
+    const numbered = line.match(FASL_NUMBER)
     if (numbered && isFasl(line.slice(numbered[0].length))) {
       // The fasl's number in the book goes with it, off the heading's text,
       // so the chapter reads the same on every day it heads.
@@ -340,8 +342,9 @@ const isRealDay = (y, m, d) => {
  * those reach back past latest.json's seventy-five days, and the month files
  * behind them are fetched only when a day is opened.
  *
- *   chapters  [{ ar, ur }]                 each fasl, in the order it first came
- *   days      [{ date, chapter, name, title? }]   oldest first
+ *   chapters  [{ ar, ur, n? }]             each fasl, in the order it first came,
+ *                                          with its number in the book if given
+ *   days      [{ date, chapter, name, title?, intro?, topic? }]   oldest first
  *
  * A fasl is known by its letters alone, so the same heading pasted with a
  * vowel more or less is one chapter. A day without a fasl heading stays in the
@@ -371,9 +374,21 @@ const buildIndex = (entries) => {
         chapters.push({ ar: fasl.ar, ur: fasl.ur })
       }
       current = byKey.get(key)
+      // The fasl's number in the book, from whichever day carries it.
+      if (fasl.n && !chapters[current].n) chapters[current].n = fasl.n
     }
     const name = clip(e.headings.find((h) => h.kind !== 'fasl' && h.ur)?.ur || e.urdu.split('\n')[0])
-    return { date: e.date, chapter: current, name, ...(e.title && { title: e.title }) }
+    const topic = e.headings.find((h) => h.kind === 'topic' && h.ar)
+    return {
+      date: e.date,
+      chapter: current,
+      name,
+      ...(e.title && { title: e.title }),
+      ...(e.kind === 'intro' && { intro: true }),
+      // The heading the day stands under inside its fasl: a numbered topic,
+      // القرآن, الآثار والأقوال. The app's fihrist groups a fasl's days by it.
+      ...(topic && { topic: { ar: topic.ar, ur: topic.ur, ...(topic.n && { n: topic.n }) } }),
+    }
   })
   return { chapters, days }
 }
