@@ -26,8 +26,12 @@ This repo is public on purpose: GitHub Pages hosts it for free.
 
 5. **Commit changes**. Taqreeban 2 minute mein publish, aur 10 minute ke andar sab phones par.
 
-Hadith us taareekh ko raat 12 baje (har user ke apne waqt se) app mein khulegi. Aage ki
-taareekh wali file pehle daal sakte hain; woh apne din tak chhupi rahegi.
+**November 2026 se app "roz ki hadith" nahi rahi, kitab ban gayi hai:** fasl-wise fihrist, aur
+har fasl ka reader. Ab file ki taareekh sirf tarteeb ke liye hai: ek fasl ke andar din
+taareekh ki tarteeb se dikhte hain, aur aage ki taareekh wali file bhi foran dikh jati hai.
+Is liye nayi file hamesha pichhli se agli taareekh par, kitab ki tarteeb mein daalein. Koi
+chhoota hua hissa beech mein daalna ho toh us ki jagah ki khaali taareekh lein. (App ka purana
+version abhi bhi aage ki taareekh wali file us din tak chhupata hai.)
 
 **Allah ke aeraab** khud lag jate hain (اللّٰه). Fasl aur topic na hon toh woh lines chhor dein.
 
