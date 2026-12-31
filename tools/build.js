@@ -393,6 +393,39 @@ const buildIndex = (entries) => {
   return { chapters, days }
 }
 
+// ---- The app's version gate -------------------------------------------------
+
+// app-version.json at the root of this repo tells the app which Play
+// versionCodes are current: { "android": { "latestCode": 20, "minCode": 0 } }.
+// A build below minCode is stopped by a full-screen update page, one below
+// latestCode gets the same page with "Not now". The codes are Play's integer
+// counter, never the version name. The app fails open on a bad file, but a
+// file that does not read is still stopped here, so a typo never goes out.
+const APP_VERSION = path.join(ROOT, 'app-version.json')
+
+const readAppVersion = () => {
+  if (!fs.existsSync(APP_VERSION)) return { data: null }
+  let data
+  try {
+    data = JSON.parse(fs.readFileSync(APP_VERSION, 'utf8'))
+  } catch (e) {
+    return { error: `app-version.json: not valid JSON (${e.message})` }
+  }
+  const android = data && data.android
+  if (!android || typeof android !== 'object' || Array.isArray(android)) {
+    return { error: 'app-version.json: needs an "android" object, like { "android": { "latestCode": 20, "minCode": 0 } }' }
+  }
+  for (const key of ['latestCode', 'minCode']) {
+    if (key in android && !(Number.isInteger(android[key]) && android[key] >= 0)) {
+      return { error: `app-version.json: android.${key} must be a whole number, the Play versionCode` }
+    }
+  }
+  if (Number.isInteger(android.minCode) && Number.isInteger(android.latestCode) && android.minCode > android.latestCode) {
+    return { error: 'app-version.json: android.minCode is above android.latestCode' }
+  }
+  return { data }
+}
+
 // ---- The build --------------------------------------------------------------
 
 const main = () => {
@@ -427,6 +460,9 @@ const main = () => {
         `arabic ${e.arabic.length}  takhrij ${e.takhrij.length}  urdu ${e.urdu.length}`,
     )
   }
+  const appVersion = readAppVersion()
+  if (appVersion.error) errors.push(appVersion.error)
+  else if (appVersion.data) console.log(`app-version.json  android ${JSON.stringify(appVersion.data.android)}`)
   warnings.forEach((w) => console.log(`warning  ${w}`))
   if (errors.length) {
     errors.forEach((e) => console.error(`ERROR  ${e}`))
@@ -459,8 +495,12 @@ const main = () => {
     write(`${month}.json`, { v: 1, book: 'rawd', month, entries: entries.filter((e) => e.date.startsWith(month)) })
   }
   console.log(`wrote latest.json and ${months.length} month file(s) to ${path.relative(ROOT, OUT)}`)
+  if (appVersion.data) {
+    fs.writeFileSync(path.join(ROOT, '_site', 'app-version.json'), JSON.stringify(appVersion.data) + '\n', 'utf8')
+    console.log('wrote app-version.json to _site')
+  }
 }
 
 if (require.main === module) main()
 
-module.exports = { parseDay, markAllah, buildIndex, FileError }
+module.exports = { parseDay, markAllah, buildIndex, readAppVersion, FileError }

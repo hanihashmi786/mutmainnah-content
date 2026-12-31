@@ -49,6 +49,22 @@ chapter mein jata hai. Is liye har file mein fasl ki heading wahi rakhein jo kit
 ke upar hai; aeraab ka farq chal jata hai, alfaaz ka nahi. Heading na ho toh din pichhle din wale
 chapter mein rehta hai.
 
+## App update page
+
+`app-version.json` (is repo ki root par) app ko batati hai ke Play par kaunsa versionCode naya hai:
+
+```
+{ "android": { "latestCode": 20, "minCode": 0 } }
+```
+
+- **latestCode**: Play par sab se naya versionCode. Is se purane app par update ka page aata hai, "Not now" ke saath.
+- **minCode**: is se purana app chal hi nahi sakta, page band nahi hota. Aam taur par `0` rakhein.
+
+Sirf versionCode likhein (`src/config/appInfo.js` ka `APP_VERSION_CODE`), version ka naam nahi. Nayi release
+Play par live ho jaye tab latestCode barhayein, pehle nahi. App ise
+`https://hanihashmi786.github.io/mutmainnah-content/app-version.json` se parhti hai; file ghalat ho toh build ruk
+jata hai, aur app khud bhi kuch nahi dikhati.
+
 ## Agar ghalti ho
 
 File parhi na ja sake (number wali line na mile, Urdu na mile, taareekh ghalat ho) toh
